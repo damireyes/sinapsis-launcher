@@ -51,7 +51,7 @@ Primera versión.
 | Anuncios | No contiene | No hay publicidad ni librerías de anuncios |
 | Seguridad de los datos | No recopila ni comparte datos | No tiene permiso de Internet; todo queda en el teléfono |
 | Público | 13 años o más | No está dirigida a niños |
-| App de noticias, salud, finanzas o de gobierno | No | |
+| App de salud, finanzas o de gobierno | No | |
 | Identificador de publicidad | No lo usa | No declara `AD_ID` |
 
 ## Imágenes

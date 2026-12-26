@@ -203,8 +203,9 @@ private fun SettingsScreen() {
             section("Sistema") {
                 Link("Pantalla de inicio predeterminada", if (Actions.isDefaultHome(ctx)) "Este launcher está activo" else "Todavía usás otro launcher") { Actions.start(ctx, Intent(android.provider.Settings.ACTION_HOME_SETTINGS)) }
                 Toggle("Medidor de rendimiento", "Cuadros por segundo y tiempo real de GPU", Prefs.fpsHud) { Prefs.fpsHud = it }
-                Link("Guardar copia", "Distribución y ajustes en un archivo") { exporter.launch("launcher3d.json") }
+                Link("Guardar copia", "Distribución y ajustes en un archivo") { exporter.launch("sinapsis-launcher.json") }
                 Link("Restaurar copia", null) { importer.launch(arrayOf("application/json", "application/octet-stream")) }
+                Link("Política de privacidad", "La app no recopila ni envía datos") { Actions.start(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/damireyes/sinapsis-launcher/blob/main/PRIVACIDAD.md"))) }
                 if (Prefs.hiddenSet.isNotEmpty()) Link("Mostrar apps ocultas", "${Prefs.hiddenSet.size} ocultas") { Prefs.hidden = "" }
             }
         }
