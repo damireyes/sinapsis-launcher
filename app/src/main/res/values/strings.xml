@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sinapsis Launcher</string>
+    <string name="settings_name">Sinapsis</string>
+    <string name="dots_name">Puntos de notificación (Sinapsis)</string>
+</resources>

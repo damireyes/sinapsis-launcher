@@ -1,0 +1,19 @@
+# Compilación
+.gradle/
+.kotlin/
+build/
+*.apk
+*.aab
+
+# De cada computadora
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Claves de firma: nunca se suben
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
