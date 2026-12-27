@@ -27,11 +27,13 @@ También tiene carpetas, widgets, puntos de notificación, gestos, apps sugerida
 
 ## Requisitos
 
-- Android 17 (API 37) o posterior
+- Android 13 (API 33) o posterior
 - Procesador ARM de 64 bits
 - OpenGL ES 3.1
 
-Se diseñó y se probó para un Pixel 10 Pro XL. En otros teléfonos puede andar, pero no está probado.
+Se diseñó y se probó para un Pixel 10 Pro XL con Android 17. También pasó las pruebas en emuladores con Android 13, 16 y 17, salvo las partículas, que el emulador no admite. En otros teléfonos puede andar, pero no está probado.
+
+Los efectos son los mismos en todas las versiones. El desenfoque del fondo depende del teléfono: si no lo admite o lo apaga para ahorrar batería, los paneles se ven casi opacos.
 
 ## Instalarlo
 

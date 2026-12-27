@@ -1,6 +1,7 @@
 package com.damianrdev.sinapsis.ui
 
 import android.graphics.Matrix
+import android.os.Looper
 import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.animateFloatAsState
@@ -14,8 +15,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -23,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -35,11 +39,11 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
@@ -69,9 +73,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.foundation.shape.RoundedCornerShape
-import com.damianrdev.sinapsis.data.Background
 import com.damianrdev.sinapsis.data.AppRef
+import com.damianrdev.sinapsis.data.Background
 import com.damianrdev.sinapsis.data.DOCK
 import com.damianrdev.sinapsis.data.HomeItem
 import com.damianrdev.sinapsis.data.IconMaterial
@@ -79,6 +82,7 @@ import com.damianrdev.sinapsis.data.Kind
 import com.damianrdev.sinapsis.data.Particles
 import com.damianrdev.sinapsis.data.Prefs
 import com.damianrdev.sinapsis.fx.Xform
+import com.damianrdev.sinapsis.gl.SceneView
 import com.damianrdev.sinapsis.system.Actions
 import com.damianrdev.sinapsis.system.NotificationDots
 import kotlin.math.abs
@@ -180,6 +184,12 @@ private fun SceneSync(s: LauncherState, size: IntSize) {
         androidx.core.view.WindowCompat.getInsetsController(s.activity.window, s.activity.window.decorView).isAppearanceLightStatusBars = s.darkText
     }
     LaunchedEffect(Unit) { snapshotFlow { s.frosts() }.collect { s.scene.setFrosts(it) } }
+    if (!SceneView.BLUR_REGIONS) DisposableEffect(Unit) {
+        // El vidrio es otra ventana: se actualiza dentro del mismo cuadro que la interfaz, o iría uno atrás.
+        val main = Looper.getMainLooper()
+        val h = Snapshot.registerApplyObserver { _, _ -> if (Looper.myLooper() === main) s.scene.setFrosts(s.frosts()) }
+        onDispose { h.dispose() }
+    }
     LaunchedEffect(Unit) {
         snapshotFlow { Triple(s.store.pageCount, Prefs.tilt, 0) }.collect { (n, t, _) ->
             if (s.page.target > n - 1 && s.drag == null) s.goTo(n - 1)
@@ -252,10 +262,11 @@ private fun Modifier.homeGestures(s: LauncherState, lastTap: LongArray, lastPos:
             vt.addPointerInputChange(c)
             if (c.changedToUp()) {
                 val v = vt.calculateVelocity()
+                val ms = c.uptimeMillis - down.uptimeMillis; val all = c.position - down.position
                 when (mode) {
                     Mode.PENDING -> if (!taken && !c.isConsumed) tap(s, hit, c.position, lastTap, lastPos)
                     Mode.PAGE -> {
-                        val vel = -v.x / g.w
+                        val vel = -flick(v.x, all.x, ms) / g.w
                         val pos = s.page.value
                         val t = when {
                             abs(vel) > 0.45f -> if (vel > 0) anchorPage + 1 else anchorPage - 1
@@ -263,7 +274,7 @@ private fun Modifier.homeGestures(s: LauncherState, lastTap: LongArray, lastPos:
                         }.coerceIn(anchorPage - 1, anchorPage + 1)
                         s.goTo(t, vel)
                     }
-                    Mode.DRAWER -> { val vel = -v.y / (g.h * 0.6f); if (vel > 0.5f || (vel > -0.5f && s.drawer.value > 0.4f)) s.openDrawer(vel) else s.closeDrawer(vel) }
+                    Mode.DRAWER -> { val vel = -flick(v.y, all.y, ms) / (g.h * 0.6f); if (vel > 0.5f || (vel > -0.5f && s.drawer.value > 0.4f)) s.openDrawer(vel) else s.closeDrawer(vel) }
                     Mode.DOWN -> Unit
                 }
                 c.consume()
@@ -300,6 +311,9 @@ private fun Modifier.homeGestures(s: LauncherState, lastTap: LongArray, lastPos:
         s.press.to(0f) { s.pressed = null }
     }
 }
+
+/** Con un cuadro largo en el medio, el medidor cree que el dedo se detuvo y da 0. En un gesto corto vale la velocidad promedio. */
+private fun flick(v: Float, d: Float, ms: Long) = if (v == 0f && ms in 1..250) d * 1000f / ms else v
 
 private fun tap(s: LauncherState, hit: HomeItem?, pos: Offset, lastTap: LongArray, lastPos: FloatArray) {
     when {

@@ -204,7 +204,7 @@ fun Welcome(s: LauncherState, pal: Palette) {
     val isHome = Actions.isDefaultHome(s.activity)
     val dots = com.damianrdev.sinapsis.system.NotificationDots.enabled(s.activity)
     Column(
-        Modifier.at(Rect(0f, g.sheetTop, g.w, g.h)).background(c.surfaceContainer.copy(alpha = if (Prefs.glassBlur > 0.01f) 0.86f else 1f), RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+        Modifier.at(Rect(0f, g.sheetTop, g.w, g.h)).background(c.surfaceContainer.copy(alpha = if (s.frosted) 0.86f else 1f), RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
             .pointerInput(Unit) { detectTapGestures { } }.padding(24.dp)
     ) {
         Spacer(Modifier.height(20.dp))

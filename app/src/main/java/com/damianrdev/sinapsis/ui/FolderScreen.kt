@@ -86,7 +86,7 @@ fun FolderScreen(s: LauncherState, pal: Palette) {
     Box(Modifier.at(to).drawBehind {
         val p = s.folderP.value
         val r = lerp(from, to, p); val open = p.coerceIn(0f, 1f)
-        val tint = surface.copy(alpha = (if (s.ownBackground || Prefs.glassBlur > 0.01f) 0.74f else 0.96f) * smooth(0f, 0.5f, p)).toArgb()
+        val tint = surface.copy(alpha = (if (s.ownBackground || s.frosted) 0.74f else 0.96f) * smooth(0f, 0.5f, p)).toArgb()
         val corner = from.width / 2 * folderCorner(Prefs.homeShape) * (1 - open) + 36 * g.dp * open
         drawIntoCanvas {
             val n = it.nativeCanvas

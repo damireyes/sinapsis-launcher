@@ -17,10 +17,10 @@ android {
 
     defaultConfig {
         applicationId = "com.damianrdev.sinapsis"
-        // Pensado para el Pixel 10 Pro XL: usa SurfaceView.setBlurRegions (API 37).
-        minSdk = 37
+        // Android 13: los efectos necesitan RuntimeShader (AGSL). Lo posterior se elige según la versión.
+        minSdk = 33
         targetSdk = 37
-        versionCode = 1
+        versionCode = 2
         versionName = "1.0.0"
         ndk { abiFilters += "arm64-v8a" }
     }

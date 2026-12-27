@@ -24,6 +24,7 @@ import com.damianrdev.sinapsis.system.ReturnToIcon
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import java.util.function.Consumer
 
 class LauncherActivity : ComponentActivity(), WallpaperManager.OnColorsChangedListener {
     private val uiScope = CoroutineScope(AndroidUiDispatcher.Main + SupervisorJob())
@@ -31,6 +32,7 @@ class LauncherActivity : ComponentActivity(), WallpaperManager.OnColorsChangedLi
     lateinit var widgets: Widgets; private set
     private lateinit var scene: SceneView
     private var away = false
+    private val onBlur = Consumer<Boolean> { state.blurReady = it }
     val isResumedNow get() = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
 
     private val homeRole = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { state.labelTick++ }
@@ -41,6 +43,7 @@ class LauncherActivity : ComponentActivity(), WallpaperManager.OnColorsChangedLi
         scene = SceneView(this) { b -> state.onBackdrop(b) }
         widgets = Widgets(this)
         state = LauncherState(this, scene, uiScope)
+        if (!SceneView.BLUR_REGIONS) { state.blurReady = windowManager.isCrossWindowBlurEnabled; windowManager.addCrossWindowBlurEnabledListener(onBlur); scene.onBlurLost = { state.blurReady = false } }
         if (!Prefs.onboarded) state.showSheet(Sheet.WELCOME, animate = false)
         val root = FrameLayout(this)
         root.addView(scene, FrameLayout.LayoutParams(-1, -1))
@@ -91,6 +94,8 @@ class LauncherActivity : ComponentActivity(), WallpaperManager.OnColorsChangedLi
 
     override fun onDestroy() {
         WallpaperManager.getInstance(this).removeOnColorsChangedListener(this)
+        if (!SceneView.BLUR_REGIONS) windowManager.removeCrossWindowBlurEnabledListener(onBlur)
+        scene.release()
         uiScope.cancel()
         super.onDestroy()
     }

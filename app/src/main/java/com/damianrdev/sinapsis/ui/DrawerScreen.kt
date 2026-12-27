@@ -175,7 +175,7 @@ fun DrawerScreen(s: LauncherState, pal: Palette) {
             val p = s.drawer.value
             translationY = s.drawerFx.shift(p, sheetH) + if (p <= s.drawerFx.gone) sheetH else 0f
         }.drawBehind {
-            val frosted = s.ownBackground || Prefs.glassBlur > 0.01f
+            val frosted = s.ownBackground || s.frosted
             val tint = surface.copy(alpha = if (frosted) Prefs.drawerOpacity else 0.97f).toArgb()
             drawIntoCanvas {
                 val o = s.drawerPane(); val y = o.t - g.sheetTop - s.drawerFx.shift(s.drawer.value, sheetH)

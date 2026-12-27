@@ -73,7 +73,7 @@ fun WidgetPicker(s: LauncherState, pal: Palette) {
     }
     Column(
         Modifier.at(Rect(0f, g.sheetTop, g.w, g.h)).graphicsLayer { translationY = (1f - enter.value) * g.h; alpha = enter.value.coerceIn(0f, 1f) }
-            .background(c.surfaceContainer.copy(alpha = if (Prefs.glassBlur > 0.01f) 0.88f else 1f), RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).pointerInput(Unit) { detectTapGestures { } }
+            .background(c.surfaceContainer.copy(alpha = if (s.frosted) 0.88f else 1f), RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).pointerInput(Unit) { detectTapGestures { } }
     ) {
         Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 24.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Widgets", Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium, color = c.onSurface)

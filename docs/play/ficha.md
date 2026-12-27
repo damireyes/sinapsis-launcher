@@ -35,7 +35,7 @@ PRIVADO DE VERDAD
 La app no pide permiso de Internet: no puede enviar datos por su cuenta. No tiene anuncios ni estadísticas. Las sugerencias se calculan y quedan en tu teléfono.
 
 REQUISITOS
-Android 17 o posterior y procesador ARM de 64 bits. Se diseñó en un Pixel 10 Pro XL; en teléfonos menos potentes podés bajar la calidad de los efectos en Ajustes.
+Android 13 o posterior y procesador ARM de 64 bits. Se diseñó en un Pixel 10 Pro XL; en teléfonos menos potentes podés bajar la calidad de los efectos en Ajustes.
 
 El código es abierto: github.com/damireyes/sinapsis-launcher
 

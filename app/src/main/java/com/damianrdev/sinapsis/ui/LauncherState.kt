@@ -9,6 +9,7 @@ import com.damianrdev.sinapsis.fx.pane
 import com.damianrdev.sinapsis.fx.Pane
 import com.damianrdev.sinapsis.data.DrawerFx
 import com.damianrdev.sinapsis.data.EdgeFx
+import android.annotation.SuppressLint
 import android.app.WallpaperColors
 import android.app.WallpaperManager
 import android.content.Intent
@@ -17,6 +18,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Shader
 import android.net.Uri
+import android.os.Build
 import android.os.Process
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -162,7 +164,15 @@ class LauncherState(val activity: LauncherActivity, val scene: SceneView, val sc
 
     fun updateGeometry(g: Geometry) { if (g != geo) { geo = g; camera.set(g.w, g.h) } }
 
-    fun haptic(c: Int) { if (Prefs.haptics) view?.performHapticFeedback(c) }
+    fun haptic(c: Int) { if (Prefs.haptics) view?.performHapticFeedback(if (Build.VERSION.SDK_INT >= 34) c else before34(c)) }
+
+    /** Los toques finos llegaron en Android 14; antes el sistema los ignora y no se sentiría nada. */
+    @SuppressLint("InlinedApi")
+    private fun before34(c: Int) = when (c) {
+        HapticFeedbackConstants.SEGMENT_TICK, HapticFeedbackConstants.SEGMENT_FREQUENT_TICK -> HapticFeedbackConstants.CLOCK_TICK
+        HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE, HapticFeedbackConstants.DRAG_START -> HapticFeedbackConstants.CONTEXT_CLICK
+        else -> c
+    }
 
     // ---- Fondo refractable ----
 
@@ -575,22 +585,27 @@ class LauncherState(val activity: LauncherActivity, val scene: SceneView, val sc
 
     // ---- Vidrio esmerilado del compositor ----
 
+    /** Antes de Android 17 el sistema puede apagarlo: ahorro de batería, ajustes de accesibilidad o un teléfono que no lo soporta. */
+    var blurReady by mutableStateOf(true)
+    /** Hay desenfoque detrás de los paneles. Si no, van casi opacos para que se pueda leer. */
+    val frosted get() = Prefs.glassBlur > 0.01f && (ownBackground || blurReady)
+
     fun frosts(): List<Frost> {
-        if (ownBackground || Prefs.glassBlur <= 0.01f) return emptyList()
+        if (ownBackground || !frosted) return emptyList()
         val g = geo; val out = ArrayList<Frost>(4)
         val blur = Prefs.glassBlur * 150f
         val vis = (1f - launchP.value) * (1f - folderP.value.coerceIn(0f, 1f)) * (1f - cover * 5f).coerceIn(0f, 1f)
         if (vis > 0.02f) {
-            if (g.search) g.searchRect.let { out += Frost(it.left, it.top, it.right, it.bottom, g.searchH / 2, vis, blur * 0.5f) }
-            if (Prefs.dockGlass) dockRect().let { out += Frost(it.left, it.top, it.right, it.bottom, 34 * g.dp, vis, blur * 0.5f) }
+            if (g.search) g.searchRect.let { out += Frost(Frost.SEARCH, it.left, it.top, it.right, it.bottom, g.searchH / 2, vis, blur * 0.5f) }
+            if (Prefs.dockGlass) dockRect().let { out += Frost(Frost.DOCK, it.left, it.top, it.right, it.bottom, 34 * g.dp, vis, blur * 0.5f) }
         }
         val s = cover
         if (s > 0.005f) {
             val a = (s * 5f).coerceIn(0f, 1f); val b = blur * (0.35f + 0.65f * s)
-            out += if (sheetP.value > drawer.value) Frost(0f, g.sheetTop + (1f - s) * (g.h - g.sheetTop), g.w, g.h + 60 * g.dp, 28 * g.dp, a, b)
-            else drawerPane().let { Frost(it.l, it.t, it.r, minOf(it.b, g.h + 60 * g.dp), it.radius, a * it.alpha, b) }
+            out += if (sheetP.value > drawer.value) Frost(Frost.MOVING, 0f, g.sheetTop + (1f - s) * (g.h - g.sheetTop), g.w, g.h + 60 * g.dp, 28 * g.dp, a, b)
+            else drawerPane().let { Frost(Frost.MOVING, it.l, it.t, it.r, minOf(it.b, g.h + 60 * g.dp), it.radius, a * it.alpha, b) }
         }
-        folderRect?.let { if (folderP.value > 0.02f) out += Frost(it.left, it.top, it.right, it.bottom, 36 * g.dp, folderP.value.coerceIn(0f, 1f), blur) }
+        folderRect?.let { if (folderP.value > 0.02f) out += Frost(Frost.MOVING, it.left, it.top, it.right, it.bottom, 36 * g.dp, folderP.value.coerceIn(0f, 1f), blur) }
         return out
     }
 

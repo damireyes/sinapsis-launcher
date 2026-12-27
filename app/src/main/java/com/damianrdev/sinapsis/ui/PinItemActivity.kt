@@ -28,12 +28,13 @@ class PinItemActivity : ComponentActivity() {
                     onDismissRequest = ::finish, title = { Text("¿Agregar al inicio?") }, text = { Text((info.shortLabel ?: info.longLabel ?: "").toString()) },
                     confirmButton = {
                         Button({
-                            if (req.accept()) {
+                            // Un pedido mal armado por la otra app hace que el sistema lo rechace con una excepción.
+                            if (runCatching { req.accept() }.getOrDefault(false)) {
                                 val serial = getSystemService(android.os.UserManager::class.java).getSerialNumberForUser(info.userHandle)
                                 val ref = AppRef((info.activity?.flattenToString() ?: "${info.`package`}/."), serial, info.id)
                                 app.home.addApp(ref, 0)
                                 app.apps.pinShortcut(ref, app.home.allRefs())
-                            }
+                            } else Toast.makeText(this, "No se pudo agregar", Toast.LENGTH_SHORT).show()
                             finish()
                         }) { Text("Agregar") }
                     },

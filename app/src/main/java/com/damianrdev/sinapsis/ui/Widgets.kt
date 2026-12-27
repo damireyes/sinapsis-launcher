@@ -9,6 +9,7 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
 import android.widget.Toast
@@ -83,8 +84,11 @@ class Widgets(private val activity: LauncherActivity) {
     }
 
     private fun launchConfig(id: Int) = runCatching {
-        val o = ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS)
-        host.startAppWidgetConfigureActivityForResult(activity, id, 0, REQ_CONFIG, o.toBundle())
+        // Desde Android 14 hay que decir que la pantalla del widget puede abrirse; antes ya venía permitido.
+        val o = if (Build.VERSION.SDK_INT < 34) null else ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(
+            if (Build.VERSION.SDK_INT >= 36) ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS
+            else @Suppress("DEPRECATION") ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+        host.startAppWidgetConfigureActivityForResult(activity, id, 0, REQ_CONFIG, o?.toBundle())
     }
 
     fun reconfigure(id: Int) { pending = null; launchConfig(id) }

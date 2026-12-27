@@ -71,7 +71,6 @@ import com.damianrdev.sinapsis.data.ThemeMode
 import com.damianrdev.sinapsis.gl.WallpaperSource
 import com.damianrdev.sinapsis.system.Actions
 import com.damianrdev.sinapsis.system.NotificationDots
-import com.damianrdev.sinapsis.ui.LauncherActivity
 import com.damianrdev.sinapsis.ui.PixelTheme
 import kotlinx.coroutines.launch
 import org.json.JSONArray
@@ -189,7 +188,8 @@ private fun SettingsScreen() {
                 Toggle("Barra de búsqueda", null, Prefs.searchBar) { Prefs.searchBar = it }
                 Toggle("De un vistazo", null, Prefs.glance) { Prefs.glance = it }
                 if (Prefs.glance) Toggle("Usar el de Google", "Con clima y eventos", Prefs.glanceWidget != -1) {
-                    ctx.startActivity(Intent(ctx, LauncherActivity::class.java).putExtra("glance", it).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    // Como pantalla de inicio y no por su nombre: antes de Android 14 eso abre una segunda copia del launcher.
+                    ctx.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(ctx.packageName).putExtra("glance", it).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
             }
             section("Gestos y comportamiento") {
